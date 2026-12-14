@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ola Cabs | Book Cabs, Auto & Outstation Rides Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="ola-header" id="topHeader">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="#home" class="ola-brand" data-nav="home" aria-label="Ola Home">
+          <span class="ola-ring" aria-hidden="true"></span>
+          <span class="ola-wordmark">OLA</span>
+        </a>
+        <nav class="main-nav" aria-label="Primary Navigation">
+          <a href="#home" class="nav-link active" data-nav="home">Book a Ride</a>
+          <a href="#rides" class="nav-link" data-nav="rides">
+            My Rides
+            <span class="nav-badge" id="navRidesCount">2</span>
+          </a>
+          <a href="#fleet" class="nav-link" data-nav="fleet">Ola Fleet</a>
+          <a href="#ola-electric" class="nav-link" data-nav="electric">Ola S1</a>
+          <a href="#support" class="nav-link" data-nav="support">Support</a>
+        </nav>
+      </div>
+
+      <div class="header-right">
+        <button class="ola-money-pill" id="olaMoneyBtn" type="button" title="Ola Money Balance">
+          <span class="pill-dot"></span>
+          <span>Ola Money:</span>
+          <strong id="headerWalletBalance">₹450</strong>
+        </button>
+
+        <div class="user-menu-wrap">
+          <button class="user-pill" id="userMenuBtn" type="button" aria-expanded="false">
+            <span class="user-avatar">PH</span>
+            <span class="user-name">Puneetkumar Hegde</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="user-dropdown" id="userDropdown" hidden>
+            <div class="dropdown-profile">
+              <strong>Puneetkumar Hegde</strong>
+              <span>+91 98450 ••••• · ★ 4.92</span>
+            </div>
+            <button type="button" class="dropdown-item" data-nav="rides">My Rides & Receipts</button>
+            <button type="button" class="dropdown-item" data-nav="home">Book a New Ride</button>
+            <button type="button" class="dropdown-item" id="resetDemoBtn">Reset Demo Rides</button>
+          </div>
+        </div>
+
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer" hidden>
+    <a href="#home" data-nav="home">Book a Ride</a>
+    <a href="#rides" data-nav="rides">My Rides (<span id="mobileRidesCount">2</span>)</a>
+    <a href="#fleet" data-nav="fleet">Ola Fleet</a>
+    <a href="#ola-electric" data-nav="electric">Ola S1</a>
+    <a href="#support" data-nav="support">Support</a>
+  </div>
+
+  <!-- VIEW: HOME / BOOKING + OLA LANDING -->
+  <main id="homeView">
+    <!-- Hero Booking Section -->
+    <section class="hero-section">
+      <div class="hero-bg-grid"></div>
+      <div class="container hero-container">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">
+            <span class="lime-pulse"></span>
+            Moving people, and the world
+          </div>
+          <h1>Book a city ride, auto, or outstation cab in seconds.</h1>
+          <p>
+            Choose from Ola Auto, Mini, Prime Sedan, and Outstation rides across India with transparent GST invoices and instant ride history.
+          </p>
+          <div class="hero-quick-links">
+            <button type="button" class="quick-history-btn" data-nav="rides">
+              View Your Ride History (<span id="heroRidesCount">2</span>)
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ola Booking Card + Interactive Map -->
+        <div class="booking-workbench">
+          <div class="booking-card">
+            <div class="booking-tabs" role="tablist">
+              <button type="button" class="booking-tab active" data-tab="Daily">Daily</button>
+              <button type="button" class="booking-tab" data-tab="Rental">Rental</button>
+              <button type="button" class="booking-tab" data-tab="Outstation">Outstation</button>
+            </div>
+
+            <div class="route-inputs">
+              <div class="route-line-graphic" aria-hidden="true">
+                <span class="dot-green"></span>
+                <span class="vert-line"></span>
+                <span class="dot-red"></span>
+              </div>
+
+              <div class="input-stack">
+                <div class="input-box">
+                  <label for="pickupInput">PICKUP</label>
+                  <input
+                    id="pickupInput"
+                    type="text"
+                    value="Kempegowda Bus stand T2 , Majestic , Bengaluru"
+                    placeholder="Enter pickup location"
+                  />
+                </div>
+
+                <button type="button" class="swap-btn" id="swapRouteBtn" title="Swap pickup and drop">
+                  ⇅
+                </button>
+
+                <div class="input-box">
+                  <label for="dropInput">DROP</label>
+                  <input
+                    id="dropInput"
+                    type="text"
+                    value="Tumkur KSRCT Bus Stand"
+                    placeholder="Enter drop location"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="preset-chips">
+              <span class="preset-label">Recent routes:</span>
+              <button type="button" class="preset-chip" data-preset="blr">Majestic → Tumkur (68 km)</button>
+              <button type="button" class="preset-chip" data-preset="mathura">GLA Univ → Mathura Jn (21 km)</button>
+              <button type="button" class="preset-chip" data-preset="airport">Indiranagar → KIA Airport (38 km)</button>
+            </div>
+
+            <div class="booking-meta-row">
+              <div class="meta-select">
+                <label for="whenSelect">WHEN</label>
+                <select id="whenSelect">
+                  <option value="Now">Leave Now</option>
+                  <option value="Later">Schedule for Later</option>
+                </select>
+              </div>
+              <div class="meta-select">
+                <label for="paySelect">PAYMENT</label>
+                <select id="paySelect">
+                  <option value="Cash">Cash</option>
+                  <option value="Ola Money">Ola Money</option>
+                  <option value="UPI">UPI</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Ride Categories -->
+            <div class="cab-list" id="cabCategoryList"></div>
+
+            <button type="button" class="search-cabs-btn" id="bookRideBtn">
+              Book <span id="selectedCabName">Prime Sedan</span> · <span id="selectedCabFare">₹1561</span>
+            </button>
+          </div>
+
+          <!-- Live Route Preview Map Panel -->
+          <div class="map-panel">
+            <div class="map-topbar">
+              <div>
+                <span class="map-pill">LIVE ESTIMATE</span>
+                <strong id="mapRouteTitle">Bengaluru → Tumkur</strong>
+              </div>
+              <div class="map-stats">
+                <span id="mapDistanceText">68 km</span>
+                <span>·</span>
+                <span id="mapDurationText">~1h 19m</span>
+              </div>
+            </div>
+
+            <div class="map-canvas" id="mapCanvas">
+              <svg viewBox="0 0 520 340" class="route-svg" aria-label="Interactive route preview">
+                <defs>
+                  <pattern id="cityGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+                    <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#e4e8ee" stroke-width="1" />
+                  </pattern>
+                  <linearGradient id="routeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#16a34a" />
+                    <stop offset="100%" stop-color="#111827" />
+                  </linearGradient>
+                </defs>
+                <rect width="520" height="340" fill="#f3f6f9" />
+                <rect width="520" height="340" fill="url(#cityGrid)" />
+
+                <!-- Decorative city blocks & roads -->
+                <path d="M -20 260 Q 150 210 270 175 T 540 90" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" />
+                <path d="M 90 -10 Q 140 160 240 240 T 390 360" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" />
+                <circle cx="150" cy="110" r="36" fill="#e6f4ea" opacity="0.7" />
+                <circle cx="385" cy="245" r="44" fill="#e8eef7" opacity="0.7" />
+
+                <!-- Active Route Path -->
+                <path
+                  id="activeRoutePath"
+                  d="M 105 245 C 185 215, 240 140, 415 95"
+                  fill="none"
+                  stroke="url(#routeGrad)"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                  stroke-dasharray="9 6"
+                />
+
+                <!-- Pickup Marker -->
+                <g transform="translate(105, 245)">
+                  <circle r="14" fill="#16a34a" opacity="0.18" />
+                  <circle r="7" fill="#16a34a" stroke="#ffffff" stroke-width="2.5" />
+                </g>
+
+                <!-- Drop Marker -->
+                <g transform="translate(415, 95)">
+                  <circle r="14" fill="#111111" opacity="0.14" />
+                  <circle r="7" fill="#111111" stroke="#c7ff00" stroke-width="2.5" />
+                </g>
+
+                <!-- Nearby Cab Icons -->
+                <g class="cab-dot" transform="translate(155, 210)">
+                  <rect x="-9" y="-5" width="18" height="10" rx="3" fill="#111111" />
+                  <circle cx="0" cy="0" r="2" fill="#c7ff00" />
+                </g>
+                <g class="cab-dot" transform="translate(260, 175)">
+                  <rect x="-9" y="-5" width="18" height="10" rx="3" fill="#111111" />
+                  <circle cx="0" cy="0" r="2" fill="#c7ff00" />
+                </g>
+                <g class="cab-dot" transform="translate(340, 128)">
+                  <rect x="-9" y="-5" width="18" height="10" rx="3" fill="#111111" />
+                  <circle cx="0" cy="0" r="2" fill="#c7ff00" />
+                </g>
+              </svg>
+
+              <div class="map-floating-labels">
+                <div class="map-pin-label pickup-lbl">
+                  <span class="pin-dot green"></span>
+                  <span id="mapPickupShort">Kempegowda Bus stand T2...</span>
+                </div>
+                <div class="map-pin-label drop-lbl">
+                  <span class="pin-dot black"></span>
+                  <span id="mapDropShort">Tumkur KSRCT Bus Stand</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active Ride Status Banner (shown after clicking Book) -->
+            <div class="live-trip-banner" id="liveTripBanner" hidden>
+              <div class="live-trip-top">
+                <div>
+                  <span class="otp-badge">OTP: <strong id="tripOtp">4821</strong></span>
+                  <h4 id="liveTripStatus">Driver assigned · Arriving in 3 mins</h4>
+                  <p id="liveTripDriverInfo">Rajesh G · MS Desire (KA51AB5861)</p>
+                </div>
+                <button type="button" class="complete-trip-btn" id="completeTripBtn">
+                  Complete Ride & Save Receipt
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Global Mobility Ecosystem Stats -->
+    <section class="stats-section">
+      <div class="container">
+        <h2 class="section-heading">Global mobility ecosystem driving communities forward</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">🏙️</div>
+            <div class="stat-val">250+</div>
+            <div class="stat-title">Cities covered</div>
+            <p>Across India, Australia, New Zealand and the UK</p>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🚖</div>
+            <div class="stat-val">55 Cr+</div>
+            <div class="stat-title">Yearly rides</div>
+            <p>Booked by our customers every single year</p>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⚡</div>
+            <div class="stat-val">12 Cr+</div>
+            <div class="stat-title">Kilometres on Ola S1</div>
+            <p>Distance covered on Ola electric scooters within a year</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- There's an Ola ride for everyone -->
+    <section class="fleet-section" id="fleet">
+      <div class="container">
+        <div class="section-head-row">
+          <div>
+            <h2 class="section-heading">There’s an Ola ride for everyone</h2>
+            <p class="section-sub">From daily city hops and autos to comfortable outstation sedans.</p>
+          </div>
+          <button type="button" class="outline-btn" data-nav="rides">View Past Rides & Invoices</button>
+        </div>
+
+        <div class="fleet-grid">
+          <article class="fleet-card">
+            <div class="fleet-badge">For any budget</div>
+            <div class="fleet-visual">🛺</div>
+            <h3>Ola Auto & Bike</h3>
+            <p>From Bikes and Autos to Prime Sedans and Prime SUVs, you will find a ride in your budget at your convenience any time.</p>
+          </article>
+          <article class="fleet-card">
+            <div class="fleet-badge">For any distance</div>
+            <div class="fleet-visual">🚗</div>
+            <h3>Outstation & Intercity</h3>
+            <p>Book rides within the city with Daily, or take a trip to your favourite destinations outside the city with Outstation.</p>
+          </article>
+          <article class="fleet-card">
+            <div class="fleet-badge">For any duration</div>
+            <div class="fleet-visual">⏱️</div>
+            <h3>Ola Rentals</h3>
+            <p>Easily plan a day out without having to worry about conveyance with an hour-based package from Rental.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ola S1 / Electric & Safety -->
+    <section class="electric-section" id="ola-electric">
+      <div class="container electric-grid">
+        <div class="electric-copy">
+          <span class="ola-tag">OLA ELECTRIC · S1 PRO</span>
+          <h2>Making innovations since 2011</h2>
+          <p>
+            For every ride you take, Ola protects you with 24×7 safety support, live GPS route sharing, verified driver partners, and instant GST-compliant digital receipts.
+          </p>
+          <div class="feature-pills">
+            <div class="feat-item">
+              <strong>24×7 SOS & Safety</strong>
+              <span>Live trip sharing with trusted contacts</span>
+            </div>
+            <div class="feat-item">
+              <strong>Transparent Billing</strong>
+              <span>Upfront fares with itemized toll & GST receipts</span>
+            </div>
+          </div>
+        </div>
+        <div class="electric-showcase-card">
+          <div class="showcase-top">
+            <span>Recent Verified Trip</span>
+            <span class="lime-dot-tag">GST Receipt Ready</span>
+          </div>
+          <h3>Kempegowda Bus stand T2 → Tumkur KSRCT</h3>
+          <p>MS Desire · KA51AB5861 · 68 km · Rajesh G</p>
+          <div class="showcase-bottom">
+            <strong>₹1863.00</strong>
+            <button type="button" class="lime-btn" id="openLatestReceiptBtn">Open Receipt</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Support Section -->
+    <section class="support-section" id="support">
+      <div class="container support-grid">
+        <div>
+          <h2>Need help with a ride or GST invoice?</h2>
+          <p>Access all your completed trip receipts, driver details, toll charges, and GST breakdown anytime in My Rides.</p>
+        </div>
+        <div class="support-actions">
+          <button type="button" class="dark-btn" data-nav="rides">Go to My Rides</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- VIEW: MY RIDES / RIDE HISTORY -->
+  <main id="ridesView" hidden>
+    <section class="rides-hero">
+      <div class="container rides-hero-inner">
+        <div>
+          <div class="breadcrumb">
+            <a href="#home" data-nav="home">Home</a> / <span>My Rides</span>
+          </div>
+          <h1>Your Rides</h1>
+          <p>Ride history &amp; official GST receipts for <strong>Puneetkumar Hegde</strong></p>
+        </div>
+        <div class="rides-summary-cards">
+          <div class="summary-chip">
+            <span>Total Rides</span>
+            <strong id="summaryTotalRides">2</strong>
+          </div>
+          <div class="summary-chip">
+            <span>Total Distance</span>
+            <strong id="summaryTotalKm">89 km</strong>
+          </div>
+          <div class="summary-chip">
+            <span>Total Spent</span>
+            <strong id="summaryTotalSpent">₹2,469.00</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="rides-content-section">
+      <div class="container">
+        <!-- Toolbar -->
+        <div class="rides-toolbar">
+          <div class="filter-pills" role="group" aria-label="Filter rides">
+            <button type="button" class="filter-pill active" data-filter="all">All Rides</button>
+            <button type="button" class="filter-pill" data-filter="Outstation">Outstation / Cab</button>
+            <button type="button" class="filter-pill" data-filter="Auto">Auto</button>
+            <button type="button" class="filter-pill" data-filter="Daily">Daily</button>
+          </div>
+
+          <div class="rides-search-wrap">
+            <input
+              type="search"
+              id="rideSearchInput"
+              placeholder="Search pickup, drop, driver, plate, or date..."
+              aria-label="Search rides"
+            />
+          </div>
+        </div>
+
+        <!-- Pending 3rd PDF notice banner (dismissible) -->
+        <div class="info-notice" id="thirdRideNotice">
+          <div>
+            <strong>Showing 2 rides from the 2 uploaded PDF receipts.</strong>
+            <span>You mentioned 3 PDFs — upload the 3rd PDF receipt whenever ready and it can be added right alongside these rides.</span>
+          </div>
+          <button type="button" class="notice-close" id="closeNoticeBtn" aria-label="Dismiss">&times;</button>
+        </div>
+
+        <!-- Ride Cards Container -->
+        <div class="rides-list" id="ridesList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- OLA OFFICIAL RECEIPT MODAL (matches exact PDF layout) -->
+  <div class="receipt-modal-backdrop" id="receiptModal" hidden role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+    <div class="receipt-modal-shell">
+      <div class="receipt-modal-actions no-print">
+        <span class="modal-label">Official Ola Ride Receipt</span>
+        <div class="modal-btn-group">
+          <button type="button" class="print-btn" id="printReceiptBtn">Print / Save PDF</button>
+          <button type="button" class="close-modal-btn" id="closeReceiptBtn" aria-label="Close receipt">&times;</button>
+        </div>
+      </div>
+
+      <!-- Exact Replica of Ola Receipt PDF -->
+      <article class="ola-receipt-paper" id="receiptPaper">
+        <div class="receipt-top-bar">
+          <div class="receipt-brand">
+            <span class="ola-ring sm" aria-hidden="true"></span>
+            <span class="ola-wordmark sm">OLA</span>
+          </div>
+          <div class="receipt-date" id="rDate">24 Nov 2026</div>
+        </div>
+
+        <hr class="receipt-divider" />
+
+        <div class="receipt-gst-no">GST No: <span id="rGstNo">29AAJCA1389G1ZF</span></div>
+
+        <h2 class="receipt-heading" id="receiptTitle">
+          Here's your receipt for your ride,<br />
+          <span id="rPassenger">Puneetkumar Hegde</span>
+        </h2>
+        <p class="receipt-subtext">We hope you enjoyed your ride.</p>
+
+        <div class="receipt-total-row">
+          <span>Trip Total Fare</span>
+          <span id="rTotalFare">₹1863.00</span>
+        </div>
+
+        <hr class="receipt-divider" />
+
+        <div class="receipt-breakdown">
+          <div class="rb-row">
+            <span>Trip Charges</span>
+            <span id="rTripCharges">₹1638.00</span>
+          </div>
+          <div class="rb-row strong">
+            <span>Sub Total</span>
+            <span id="rSubTotal">₹1638.00</span>
+          </div>
+          <div class="rb-row">
+            <span>Toll Convenience Fee</span>
+            <span id="rTollFee">₹225.00</span>
+          </div>
+          <div class="rb-row">
+            <span>Airport Pick up Charges</span>
+            <span id="rAirportFee">₹0.00</span>
+          </div>
+        </div>
+
+        <hr class="receipt-divider" />
+
+        <div class="receipt-section-title">Payments</div>
+        <div class="rb-row">
+          <span id="rPayMethod">Cash</span>
+          <span id="rPayAmount">₹1863.00</span>
+        </div>
+
+        <p class="receipt-gst-note">
+          The total of <span id="rGstTotal">₹1863.00</span> has a GST of <span id="rGstAmount">₹88.71</span> included.
+        </p>
+
+        <hr class="receipt-divider" />
+
+        <div class="receipt-driver-title">You rode with <span id="rDriver">Rajesh G</span></div>
+        <div class="receipt-plate-label">License Plate</div>
+        <div class="receipt-plate-val" id="rPlate">KA51AB5861</div>
+
+        <div class="receipt-vehicle-dist">
+          <span id="rVehicle">MS Desire</span>
+          <span id="rDistance">68 km</span>
+        </div>
+
+        <div class="receipt-timeline">
+          <div class="tl-item">
+            <div class="tl-marker-col">
+              <span class="tl-dot filled"></span>
+              <span class="tl-connector"></span>
+            </div>
+            <div class="tl-time" id="rPickupTime">3:52</div>
+            <div class="tl-addr" id="rPickupAddr">Kempegowda Bus stand T2 , Majestic , Bengaluru</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-marker-col">
+              <span class="tl-dot hollow"></span>
+            </div>
+            <div class="tl-time" id="rDropTime">5:11</div>
+            <div class="tl-addr" id="rDropAddr">Tumkur KSRCT Bus Stand</div>
+          </div>
+        </div>
+
+        <hr class="receipt-divider" />
+
+        <div class="receipt-footer-note">Fares are inclusive of GST.</div>
+      </article>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="ola-footer no-print">
+    <div class="container footer-grid">
+      <div class="footer-brand-col">
+        <div class="ola-brand light">
+          <span class="ola-ring" aria-hidden="true"></span>
+          <span class="ola-wordmark">OLA</span>
+        </div>
+        <p>Moving people and cities with reliable urban &amp; outstation mobility.</p>
+      </div>
+      <div>
+        <h4>Book</h4>
+        <a href="#home" data-nav="home">Book a Cab</a>
+        <a href="#home" data-nav="home">Ola Auto</a>
+        <a href="#home" data-nav="home">Outstation</a>
+      </div>
+      <div>
+        <h4>Account</h4>
+        <a href="#rides" data-nav="rides">My Rides</a>
+        <a href="#rides" data-nav="rides">GST Invoices</a>
+        <a href="#support" data-nav="support">24×7 Support</a>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <a href="#fleet" data-nav="fleet">Ola Fleet</a>
+        <a href="#ola-electric" data-nav="electric">Ola Electric S1</a>
+        <a href="#support" data-nav="support">Safety Standards</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>Copyright © 2026 ANI Technologies Pvt. Ltd. All rights reserved.</span>
+      <span>Frontend Experience · No Database Required</span>
+    </div>
+  </footer>
+
+  <script src="rides-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
