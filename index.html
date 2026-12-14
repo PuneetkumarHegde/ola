@@ -3,15 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ola Cabs | Book Cabs, Auto & Outstation Rides Online</title>
+  <title>Book Cabs Nearby at Best Price | Hire Taxi Nearby Online at Olacabs.com</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Top Navigation -->
-  <header class="ola-header" id="topHeader">
+  <!-- Top Announcement Strip -->
+  <div class="ola-promo-strip no-print">
+    <div class="promo-strip-inner">
+      <span><strong>OLA</strong> · Use code <code>OLA50</code> on Daily &amp; Outstation rides · Instant GST Receipts available in <strong>My Rides</strong></span>
+      <div class="city-selector-pill">
+        <span>City:</span>
+        <select id="citySelector" aria-label="Select City">
+          <option value="Bengaluru">Bengaluru</option>
+          <option value="Mathura">Mathura</option>
+          <option value="Delhi NCR">Delhi NCR</option>
+          <option value="Mumbai">Mumbai</option>
+          <option value="Hyderabad">Hyderabad</option>
+          <option value="Chennai">Chennai</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation (olacabs.com style) -->
+  <header class="ola-header no-print" id="topHeader">
     <div class="header-inner">
       <div class="header-left">
         <a href="#home" class="ola-brand" data-nav="home" aria-label="Ola Home">
@@ -26,16 +44,19 @@
           </a>
           <a href="#fleet" class="nav-link" data-nav="fleet">Ola Fleet</a>
           <a href="#ola-electric" class="nav-link" data-nav="electric">Ola S1</a>
+          <a href="#ola-money" class="nav-link" data-nav="money">Ola Money</a>
           <a href="#support" class="nav-link" data-nav="support">Support</a>
         </nav>
       </div>
 
       <div class="header-right">
-        <button class="ola-money-pill" id="olaMoneyBtn" type="button" title="Ola Money Balance">
+        <button class="ola-money-pill" id="olaMoneyBtn" type="button" title="Open Ola Money Wallet">
           <span class="pill-dot"></span>
           <span>Ola Money:</span>
           <strong id="headerWalletBalance">₹450</strong>
         </button>
+
+        <button class="header-cta-btn" type="button" data-nav="home">Book an Ola Cab</button>
 
         <div class="user-menu-wrap">
           <button class="user-pill" id="userMenuBtn" type="button" aria-expanded="false">
@@ -49,10 +70,13 @@
             <div class="dropdown-profile">
               <strong>Puneetkumar Hegde</strong>
               <span>+91 98450 ••••• · ★ 4.92</span>
+              <small id="dropdownCityLabel">Bengaluru · Member since 2023</small>
             </div>
-            <button type="button" class="dropdown-item" data-nav="rides">My Rides & Receipts</button>
+            <button type="button" class="dropdown-item" data-nav="rides">My Rides &amp; GST Receipts</button>
+            <button type="button" class="dropdown-item" id="openWalletFromMenuBtn">Ola Money Wallet (₹450)</button>
+            <button type="button" class="dropdown-item" id="openSupportFromMenuBtn">24×7 Ride Support</button>
             <button type="button" class="dropdown-item" data-nav="home">Book a New Ride</button>
-            <button type="button" class="dropdown-item" id="resetDemoBtn">Reset Demo Rides</button>
+            <button type="button" class="dropdown-item danger" id="resetDemoBtn">Reset Demo Rides</button>
           </div>
         </div>
 
@@ -64,37 +88,84 @@
   </header>
 
   <!-- Mobile Drawer -->
-  <div class="mobile-drawer" id="mobileDrawer" hidden>
+  <div class="mobile-drawer no-print" id="mobileDrawer" hidden>
     <a href="#home" data-nav="home">Book a Ride</a>
     <a href="#rides" data-nav="rides">My Rides (<span id="mobileRidesCount">2</span>)</a>
     <a href="#fleet" data-nav="fleet">Ola Fleet</a>
     <a href="#ola-electric" data-nav="electric">Ola S1</a>
+    <a href="#ola-money" data-nav="money">Ola Money</a>
     <a href="#support" data-nav="support">Support</a>
   </div>
 
   <!-- VIEW: HOME / BOOKING + OLA LANDING -->
   <main id="homeView">
-    <!-- Hero Booking Section -->
+    <!-- Hero Booking Section (Signature Olacabs dark hero + overlapping booking card) -->
     <section class="hero-section">
       <div class="hero-bg-grid"></div>
+      <div class="hero-glow"></div>
       <div class="container hero-container">
-        <div class="hero-copy">
-          <div class="hero-eyebrow">
-            <span class="lime-pulse"></span>
-            Moving people, and the world
+        <div class="hero-top-split">
+          <div class="hero-copy">
+            <div class="hero-eyebrow">
+              <span class="lime-pulse"></span>
+              Moving people, and the world
+            </div>
+            <h1>Moving people, and the world.</h1>
+            <p>
+              Book city cabs, Ola Autos, Rentals, and Outstation rides in seconds — with upfront pricing, verified driver partners, and instant GST receipts.
+            </p>
+            <div class="hero-quick-links">
+              <button type="button" class="quick-history-btn" data-nav="rides">
+                My Ride History (<span id="heroRidesCount">2</span>)
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+              <button type="button" class="hero-secondary-btn" id="heroLastReceiptBtn">
+                View Latest GST Receipt (₹1863.00)
+              </button>
+            </div>
           </div>
-          <h1>Book a city ride, auto, or outstation cab in seconds.</h1>
-          <p>
-            Choose from Ola Auto, Mini, Prime Sedan, and Outstation rides across India with transparent GST invoices and instant ride history.
-          </p>
-          <div class="hero-quick-links">
-            <button type="button" class="quick-history-btn" data-nav="rides">
-              View Your Ride History (<span id="heroRidesCount">2</span>)
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </button>
+
+          <!-- Ola S1 / Cab Hero Visual Card -->
+          <div class="hero-illustration-card" aria-hidden="true">
+            <div class="hero-badge-row">
+              <span class="hero-mini-tag">LIVE FLEET NEAR YOU</span>
+              <span class="hero-eta-tag">● 3 mins away</span>
+            </div>
+            <svg viewBox="0 0 360 155" class="hero-cab-svg">
+              <defs>
+                <linearGradient id="cabRoad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#1f2937" />
+                  <stop offset="100%" stop-color="#111827" />
+                </linearGradient>
+              </defs>
+              <rect x="0" y="116" width="360" height="39" rx="10" fill="url(#cabRoad)" />
+              <line x1="18" y1="135" x2="342" y2="135" stroke="#c7ff00" stroke-width="3" stroke-dasharray="16 14" opacity="0.7" />
+              <!-- City skyline -->
+              <rect x="26" y="48" width="32" height="68" rx="4" fill="#1e242d" />
+              <rect x="66" y="26" width="40" height="90" rx="4" fill="#252d38" />
+              <rect x="114" y="54" width="28" height="62" rx="4" fill="#1e242d" />
+              <rect x="232" y="34" width="44" height="82" rx="4" fill="#252d38" />
+              <rect x="284" y="56" width="38" height="60" rx="4" fill="#1e242d" />
+              <!-- Ola Prime Sedan SVG -->
+              <g transform="translate(88, 56)">
+                <path d="M 18 42 L 36 16 Q 44 8 62 8 L 122 8 Q 140 8 152 22 L 176 34 Q 186 38 186 48 L 186 58 L 10 58 L 10 46 Q 10 42 18 42 Z" fill="#ffffff" />
+                <path d="M 44 15 L 92 15 L 92 33 L 32 33 Z" fill="#111827" />
+                <path d="M 100 15 L 136 15 L 154 33 L 100 33 Z" fill="#111827" />
+                <rect x="76" y="1" width="34" height="8" rx="3" fill="#c7ff00" />
+                <circle cx="46" cy="58" r="14" fill="#0a0a0a" stroke="#c7ff00" stroke-width="3" />
+                <circle cx="46" cy="58" r="5" fill="#ffffff" />
+                <circle cx="148" cy="58" r="14" fill="#0a0a0a" stroke="#c7ff00" stroke-width="3" />
+                <circle cx="148" cy="58" r="5" fill="#ffffff" />
+              </g>
+            </svg>
+            <div class="hero-card-metrics">
+              <div><strong>250+</strong><span>Cities</span></div>
+              <div><strong>₹0</strong><span>Booking Fee</span></div>
+              <div><strong>24×7</strong><span>SOS Support</span></div>
+            </div>
           </div>
         </div>
 
@@ -116,12 +187,12 @@
 
               <div class="input-stack">
                 <div class="input-box">
-                  <label for="pickupInput">PICKUP</label>
+                  <label for="pickupInput">PICKUP LOCATION</label>
                   <input
                     id="pickupInput"
                     type="text"
                     value="Kempegowda Bus stand T2 , Majestic , Bengaluru"
-                    placeholder="Enter pickup location"
+                    placeholder="Current location"
                   />
                 </div>
 
@@ -130,27 +201,27 @@
                 </button>
 
                 <div class="input-box">
-                  <label for="dropInput">DROP</label>
+                  <label for="dropInput">DROP LOCATION</label>
                   <input
                     id="dropInput"
                     type="text"
                     value="Tumkur KSRCT Bus Stand"
-                    placeholder="Enter drop location"
+                    placeholder="Enter destination"
                   />
                 </div>
               </div>
             </div>
 
             <div class="preset-chips">
-              <span class="preset-label">Recent routes:</span>
+              <span class="preset-label">Quick routes:</span>
               <button type="button" class="preset-chip" data-preset="blr">Majestic → Tumkur (68 km)</button>
               <button type="button" class="preset-chip" data-preset="mathura">GLA Univ → Mathura Jn (21 km)</button>
-              <button type="button" class="preset-chip" data-preset="airport">Indiranagar → KIA Airport (38 km)</button>
+              <button type="button" class="preset-chip" data-preset="airport">Indiranagar → BLR Airport (38 km)</button>
             </div>
 
             <div class="booking-meta-row">
               <div class="meta-select">
-                <label for="whenSelect">WHEN</label>
+                <label for="whenSelect">DEPARTURE</label>
                 <select id="whenSelect">
                   <option value="Now">Leave Now</option>
                   <option value="Later">Schedule for Later</option>
@@ -162,9 +233,18 @@
                   <option value="Cash">Cash</option>
                   <option value="Ola Money">Ola Money</option>
                   <option value="UPI">UPI</option>
+                  <option value="Credit / Debit Card">Card</option>
                 </select>
               </div>
+              <div class="meta-select promo-box">
+                <label for="promoInput">PROMO CODE</label>
+                <div class="promo-inline">
+                  <input id="promoInput" type="text" placeholder="OLA50" />
+                  <button type="button" id="applyPromoBtn">Apply</button>
+                </div>
+              </div>
             </div>
+            <div class="promo-feedback" id="promoFeedback" hidden></div>
 
             <!-- Ride Categories -->
             <div class="cab-list" id="cabCategoryList"></div>
@@ -178,7 +258,7 @@
           <div class="map-panel">
             <div class="map-topbar">
               <div>
-                <span class="map-pill">LIVE ESTIMATE</span>
+                <span class="map-pill">OLA MAPS LIVE</span>
                 <strong id="mapRouteTitle">Bengaluru → Tumkur</strong>
               </div>
               <div class="map-stats">
@@ -192,7 +272,7 @@
               <svg viewBox="0 0 520 340" class="route-svg" aria-label="Interactive route preview">
                 <defs>
                   <pattern id="cityGrid" width="28" height="28" patternUnits="userSpaceOnUse">
-                    <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#e4e8ee" stroke-width="1" />
+                    <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#e2e8f0" stroke-width="1" />
                   </pattern>
                   <linearGradient id="routeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
                     <stop offset="0%" stop-color="#16a34a" />
@@ -202,11 +282,12 @@
                 <rect width="520" height="340" fill="#f3f6f9" />
                 <rect width="520" height="340" fill="url(#cityGrid)" />
 
-                <!-- Decorative city blocks & roads -->
+                <!-- Decorative city highways & parks -->
                 <path d="M -20 260 Q 150 210 270 175 T 540 90" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" />
                 <path d="M 90 -10 Q 140 160 240 240 T 390 360" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" />
-                <circle cx="150" cy="110" r="36" fill="#e6f4ea" opacity="0.7" />
-                <circle cx="385" cy="245" r="44" fill="#e8eef7" opacity="0.7" />
+                <circle cx="150" cy="110" r="38" fill="#dcfce7" opacity="0.8" />
+                <circle cx="385" cy="245" r="46" fill="#dbeafe" opacity="0.65" />
+                <rect x="220" y="62" width="54" height="34" rx="8" fill="#e2e8f0" opacity="0.65" />
 
                 <!-- Active Route Path -->
                 <path
@@ -221,28 +302,28 @@
 
                 <!-- Pickup Marker -->
                 <g transform="translate(105, 245)">
-                  <circle r="14" fill="#16a34a" opacity="0.18" />
-                  <circle r="7" fill="#16a34a" stroke="#ffffff" stroke-width="2.5" />
+                  <circle r="15" fill="#16a34a" opacity="0.2" />
+                  <circle r="7.5" fill="#16a34a" stroke="#ffffff" stroke-width="2.5" />
                 </g>
 
                 <!-- Drop Marker -->
                 <g transform="translate(415, 95)">
-                  <circle r="14" fill="#111111" opacity="0.14" />
-                  <circle r="7" fill="#111111" stroke="#c7ff00" stroke-width="2.5" />
+                  <circle r="15" fill="#111111" opacity="0.16" />
+                  <circle r="7.5" fill="#111111" stroke="#c7ff00" stroke-width="2.5" />
                 </g>
 
                 <!-- Nearby Cab Icons -->
                 <g class="cab-dot" transform="translate(155, 210)">
-                  <rect x="-9" y="-5" width="18" height="10" rx="3" fill="#111111" />
-                  <circle cx="0" cy="0" r="2" fill="#c7ff00" />
+                  <rect x="-10" y="-6" width="20" height="12" rx="4" fill="#111111" />
+                  <circle cx="0" cy="0" r="2.5" fill="#c7ff00" />
                 </g>
                 <g class="cab-dot" transform="translate(260, 175)">
-                  <rect x="-9" y="-5" width="18" height="10" rx="3" fill="#111111" />
-                  <circle cx="0" cy="0" r="2" fill="#c7ff00" />
+                  <rect x="-10" y="-6" width="20" height="12" rx="4" fill="#111111" />
+                  <circle cx="0" cy="0" r="2.5" fill="#c7ff00" />
                 </g>
                 <g class="cab-dot" transform="translate(340, 128)">
-                  <rect x="-9" y="-5" width="18" height="10" rx="3" fill="#111111" />
-                  <circle cx="0" cy="0" r="2" fill="#c7ff00" />
+                  <rect x="-10" y="-6" width="20" height="12" rx="4" fill="#111111" />
+                  <circle cx="0" cy="0" r="2.5" fill="#c7ff00" />
                 </g>
               </svg>
 
@@ -258,17 +339,29 @@
               </div>
             </div>
 
+            <!-- Fare Estimate Summary Bar -->
+            <div class="fare-estimate-bar">
+              <div>
+                <span class="fe-label">Estimated Fare Breakdown</span>
+                <strong id="fareEstimateBreakdown">Base + Distance · Includes 5% GST · Zero Booking Fee</strong>
+              </div>
+              <span class="fe-safety-pill">🛡️ Verified Driver · OTP Protected</span>
+            </div>
+
             <!-- Active Ride Status Banner (shown after clicking Book) -->
             <div class="live-trip-banner" id="liveTripBanner" hidden>
               <div class="live-trip-top">
                 <div>
-                  <span class="otp-badge">OTP: <strong id="tripOtp">4821</strong></span>
+                  <span class="otp-badge">START OTP: <strong id="tripOtp">4821</strong></span>
                   <h4 id="liveTripStatus">Driver assigned · Arriving in 3 mins</h4>
                   <p id="liveTripDriverInfo">Rajesh G · MS Desire (KA51AB5861)</p>
                 </div>
-                <button type="button" class="complete-trip-btn" id="completeTripBtn">
-                  Complete Ride & Save Receipt
-                </button>
+                <div class="live-trip-actions">
+                  <button type="button" class="cancel-trip-btn" id="cancelTripBtn">Cancel</button>
+                  <button type="button" class="complete-trip-btn" id="completeTripBtn">
+                    Complete Ride &amp; Save Receipt
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -279,22 +372,39 @@
     <!-- Global Mobility Ecosystem Stats -->
     <section class="stats-section">
       <div class="container">
-        <h2 class="section-heading">Global mobility ecosystem driving communities forward</h2>
+        <h2 class="section-heading centered">Global mobility ecosystem driving communities forward</h2>
         <div class="stats-grid">
           <div class="stat-card">
-            <div class="stat-icon">🏙️</div>
+            <div class="stat-svg-wrap">
+              <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+                <rect width="48" height="48" rx="14" fill="#ecfccb" />
+                <path d="M12 36V18l8-4v22M20 36V12l8-4v28M28 36V20l8-3v19" stroke="#111827" stroke-width="2.4" stroke-linejoin="round" />
+              </svg>
+            </div>
             <div class="stat-val">250+</div>
             <div class="stat-title">Cities covered</div>
             <p>Across India, Australia, New Zealand and the UK</p>
           </div>
           <div class="stat-card">
-            <div class="stat-icon">🚖</div>
+            <div class="stat-svg-wrap">
+              <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+                <rect width="48" height="48" rx="14" fill="#ecfccb" />
+                <path d="M10 27l4-9h20l4 9v6H10v-6z" stroke="#111827" stroke-width="2.4" stroke-linejoin="round" />
+                <circle cx="16" cy="33" r="3" fill="#16a34a" />
+                <circle cx="32" cy="33" r="3" fill="#16a34a" />
+              </svg>
+            </div>
             <div class="stat-val">55 Cr+</div>
             <div class="stat-title">Yearly rides</div>
             <p>Booked by our customers every single year</p>
           </div>
           <div class="stat-card">
-            <div class="stat-icon">⚡</div>
+            <div class="stat-svg-wrap">
+              <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+                <rect width="48" height="48" rx="14" fill="#ecfccb" />
+                <path d="M26 10L15 26h9l-2 12 11-16h-9l2-12z" fill="#16a34a" stroke="#111827" stroke-width="2" stroke-linejoin="round" />
+              </svg>
+            </div>
             <div class="stat-val">12 Cr+</div>
             <div class="stat-title">Kilometres on Ola S1</div>
             <p>Distance covered on Ola electric scooters within a year</p>
@@ -303,71 +413,153 @@
       </div>
     </section>
 
-    <!-- There's an Ola ride for everyone -->
+    <!-- There's an Ola ride for everyone + Interactive Fleet Grid -->
     <section class="fleet-section" id="fleet">
       <div class="container">
         <div class="section-head-row">
           <div>
             <h2 class="section-heading">There’s an Ola ride for everyone</h2>
-            <p class="section-sub">From daily city hops and autos to comfortable outstation sedans.</p>
+            <p class="section-sub">Explore every ride category with transparent per-km rates and zero hidden charges.</p>
           </div>
-          <button type="button" class="outline-btn" data-nav="rides">View Past Rides & Invoices</button>
+          <button type="button" class="outline-btn" data-nav="rides">View Past Rides &amp; Invoices</button>
         </div>
 
         <div class="fleet-grid">
           <article class="fleet-card">
             <div class="fleet-badge">For any budget</div>
-            <div class="fleet-visual">🛺</div>
-            <h3>Ola Auto & Bike</h3>
-            <p>From Bikes and Autos to Prime Sedans and Prime SUVs, you will find a ride in your budget at your convenience any time.</p>
+            <svg viewBox="0 0 220 90" class="fleet-illus">
+              <rect x="10" y="72" width="200" height="6" rx="3" fill="#e5e7eb" />
+              <path d="M40 66 L52 34 Q58 24 72 24 L118 24 Q134 24 142 38 L156 50 L156 66 Z" fill="#111827" />
+              <rect x="64" y="31" width="38" height="18" rx="3" fill="#c7ff00" />
+              <circle cx="62" cy="66" r="10" fill="#ffffff" stroke="#111827" stroke-width="4" />
+              <circle cx="136" cy="66" r="10" fill="#ffffff" stroke="#111827" stroke-width="4" />
+            </svg>
+            <h3>For any budget</h3>
+            <p>From <strong>Bikes</strong> and <strong>Autos</strong> to <strong>Mini</strong> and <strong>Prime Sedans</strong>, pick a ride that fits your budget anytime.</p>
           </article>
           <article class="fleet-card">
             <div class="fleet-badge">For any distance</div>
-            <div class="fleet-visual">🚗</div>
-            <h3>Outstation & Intercity</h3>
-            <p>Book rides within the city with Daily, or take a trip to your favourite destinations outside the city with Outstation.</p>
+            <svg viewBox="0 0 220 90" class="fleet-illus">
+              <rect x="10" y="72" width="200" height="6" rx="3" fill="#e5e7eb" />
+              <path d="M26 66 L44 38 Q52 28 70 28 L138 28 Q154 28 168 44 L190 52 L190 66 Z" fill="#16a34a" />
+              <rect x="64" y="34" width="34" height="15" rx="3" fill="#ffffff" />
+              <rect x="104" y="34" width="34" height="15" rx="3" fill="#ffffff" />
+              <circle cx="60" cy="66" r="10" fill="#ffffff" stroke="#111827" stroke-width="4" />
+              <circle cx="158" cy="66" r="10" fill="#ffffff" stroke="#111827" stroke-width="4" />
+            </svg>
+            <h3>For any distance</h3>
+            <p>Book intra-city rides with <strong>Daily</strong>, or travel intercity across highways with <strong>Ola Outstation</strong>.</p>
           </article>
           <article class="fleet-card">
             <div class="fleet-badge">For any duration</div>
-            <div class="fleet-visual">⏱️</div>
-            <h3>Ola Rentals</h3>
-            <p>Easily plan a day out without having to worry about conveyance with an hour-based package from Rental.</p>
+            <svg viewBox="0 0 220 90" class="fleet-illus">
+              <rect x="10" y="72" width="200" height="6" rx="3" fill="#e5e7eb" />
+              <circle cx="110" cy="42" r="24" fill="#c7ff00" stroke="#111827" stroke-width="3" />
+              <path d="M110 28 V42 L120 48" stroke="#111827" stroke-width="3" stroke-linecap="round" />
+            </svg>
+            <h3>For any duration</h3>
+            <p>Plan meetings or shopping trips without waiting for multiple cabs using hour-based packages from <strong>Ola Rental</strong>.</p>
           </article>
         </div>
+
+        <!-- Detailed Fleet Catalog -->
+        <div class="fleet-catalog-grid" id="fleetCatalogGrid"></div>
       </div>
     </section>
 
-    <!-- Ola S1 / Electric & Safety -->
+    <!-- Ola S1 / Electric & Innovations -->
     <section class="electric-section" id="ola-electric">
       <div class="container electric-grid">
         <div class="electric-copy">
-          <span class="ola-tag">OLA ELECTRIC · S1 PRO</span>
-          <h2>Making innovations since 2011</h2>
+          <span class="ola-tag">MAKING INNOVATIONS SINCE 2011</span>
+          <h2>For every ride, we put safety and transparency first</h2>
           <p>
-            For every ride you take, Ola protects you with 24×7 safety support, live GPS route sharing, verified driver partners, and instant GST-compliant digital receipts.
+            From live GPS tracking and 24×7 SOS assistance to verified driver partners and itemized GST invoices, every Ola trip is built for peace of mind.
           </p>
           <div class="feature-pills">
             <div class="feat-item">
-              <strong>24×7 SOS & Safety</strong>
-              <span>Live trip sharing with trusted contacts</span>
+              <strong>24×7 SOS &amp; Live Sharing</strong>
+              <span>Share real-time route &amp; driver plate with family</span>
             </div>
             <div class="feat-item">
-              <strong>Transparent Billing</strong>
-              <span>Upfront fares with itemized toll & GST receipts</span>
+              <strong>OTP Ride Verification</strong>
+              <span>Every ride starts only after you share your 4-digit OTP</span>
+            </div>
+            <div class="feat-item">
+              <strong>Verified Driver Partners</strong>
+              <span>Background-checked drivers with live ratings</span>
+            </div>
+            <div class="feat-item">
+              <strong>Instant GST Invoices</strong>
+              <span>Itemized trip charges, tolls, and GST breakdown</span>
             </div>
           </div>
         </div>
         <div class="electric-showcase-card">
           <div class="showcase-top">
-            <span>Recent Verified Trip</span>
+            <span>Latest Verified Ride</span>
             <span class="lime-dot-tag">GST Receipt Ready</span>
           </div>
           <h3>Kempegowda Bus stand T2 → Tumkur KSRCT</h3>
-          <p>MS Desire · KA51AB5861 · 68 km · Rajesh G</p>
-          <div class="showcase-bottom">
-            <strong>₹1863.00</strong>
-            <button type="button" class="lime-btn" id="openLatestReceiptBtn">Open Receipt</button>
+          <p>MS Desire · KA51AB5861 · 68 km · Driver: Rajesh G · 24 Nov 2026</p>
+          <div class="showcase-meta-grid">
+            <div><span>Trip Charges</span><strong>₹1638.00</strong></div>
+            <div><span>Toll Fee</span><strong>₹225.00</strong></div>
+            <div><span>GST Included</span><strong>₹88.71</strong></div>
           </div>
+          <div class="showcase-bottom">
+            <div>
+              <small style="display:block;color:rgba(255,255,255,0.65);font-size:11px;">Total Paid (Cash)</small>
+              <strong>₹1863.00</strong>
+            </div>
+            <button type="button" class="lime-btn" id="openLatestReceiptBtn">Open Official Receipt</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ola Money & Smarter Payments Section -->
+    <section class="money-section" id="ola-money">
+      <div class="container money-grid">
+        <div class="money-card-visual">
+          <div class="money-card-top">
+            <span class="ola-tag dark">OLA MONEY · POSTPAID+</span>
+            <span class="active-badge">Active</span>
+          </div>
+          <div class="money-balance-big" id="sectionWalletBalance">₹450.00</div>
+          <p>Available Ola Money Balance · ₹2,500.00 Postpaid+ credit limit</p>
+          <div class="money-card-actions">
+            <button type="button" class="dark-btn" id="openWalletBtn">Manage Ola Money</button>
+            <button type="button" class="outline-btn" id="quickAdd500Btn">+ Add ₹500</button>
+          </div>
+        </div>
+        <div class="money-copy">
+          <h2>Experience the smarter way to pay</h2>
+          <p>Pay seamlessly with <strong>Ola Money</strong>, <strong>UPI</strong>, <strong>Cards</strong>, or <strong>Cash</strong>. Enjoy 1-click checkout, instant refunds, and consolidated billing for every trip.</p>
+          <ul class="ola-checklist">
+            <li>Zero convenience fee on Ola Money &amp; UPI ride payments</li>
+            <li>Instant digital receipt &amp; GST breakdown right after drop-off</li>
+            <li>Track every trip and rebook frequent routes in one tap</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download the Ola App Banner -->
+    <section class="download-section">
+      <div class="container download-box">
+        <div>
+          <span class="ola-tag dark">DOWNLOAD THE OLA APP</span>
+          <h2>Get more from Ola on iOS &amp; Android</h2>
+          <p>Book cabs faster, track your driver live on Ola Maps, and download GST ride invoices anytime.</p>
+          <div class="store-badges">
+            <span class="store-pill">▶ Google Play</span>
+            <span class="store-pill"> App Store</span>
+          </div>
+        </div>
+        <div class="qr-mock-box">
+          <div class="qr-grid" aria-hidden="true"></div>
+          <span>Scan to open Ola App</span>
         </div>
       </div>
     </section>
@@ -376,10 +568,11 @@
     <section class="support-section" id="support">
       <div class="container support-grid">
         <div>
-          <h2>Need help with a ride or GST invoice?</h2>
-          <p>Access all your completed trip receipts, driver details, toll charges, and GST breakdown anytime in My Rides.</p>
+          <h2>Need help with a ride, fare, or GST invoice?</h2>
+          <p>Access all your completed trip receipts, driver details, toll charges, and 24×7 Ola Support anytime.</p>
         </div>
         <div class="support-actions">
+          <button type="button" class="outline-btn" id="openSupportBtn">Open 24×7 Support</button>
           <button type="button" class="dark-btn" data-nav="rides">Go to My Rides</button>
         </div>
       </div>
@@ -395,7 +588,7 @@
             <a href="#home" data-nav="home">Home</a> / <span>My Rides</span>
           </div>
           <h1>Your Rides</h1>
-          <p>Ride history &amp; official GST receipts for <strong>Puneetkumar Hegde</strong></p>
+          <p>Completed trips &amp; official GST receipts for <strong>Puneetkumar Hegde</strong></p>
         </div>
         <div class="rides-summary-cards">
           <div class="summary-chip">
@@ -438,8 +631,8 @@
         <!-- Pending 3rd PDF notice banner (dismissible) -->
         <div class="info-notice" id="thirdRideNotice">
           <div>
-            <strong>Showing 2 rides from the 2 uploaded PDF receipts.</strong>
-            <span>You mentioned 3 PDFs — upload the 3rd PDF receipt whenever ready and it can be added right alongside these rides.</span>
+            <strong>Showing 2 rides from your 2 provided PDF receipts.</strong>
+            <span>You mentioned 3 PDFs — upload the 3rd PDF receipt anytime and I will add it right here alongside these rides.</span>
           </div>
           <button type="button" class="notice-close" id="closeNoticeBtn" aria-label="Dismiss">&times;</button>
         </div>
@@ -555,6 +748,64 @@
     </div>
   </div>
 
+  <!-- OLA MONEY WALLET MODAL -->
+  <div class="receipt-modal-backdrop no-print" id="walletModal" hidden role="dialog" aria-modal="true" aria-labelledby="walletModalTitle">
+    <div class="info-modal-card">
+      <div class="info-modal-header">
+        <div>
+          <span class="ola-tag dark">OLA MONEY</span>
+          <h3 id="walletModalTitle">Wallet &amp; Postpaid+</h3>
+        </div>
+        <button type="button" class="info-close-btn" id="closeWalletBtn" aria-label="Close wallet">&times;</button>
+      </div>
+      <div class="wallet-balance-banner">
+        <div>
+          <span>Available Balance</span>
+          <strong id="modalWalletBalance">₹450.00</strong>
+        </div>
+        <div class="wallet-topup-btns">
+          <button type="button" class="lime-btn" data-topup="200">+ ₹200</button>
+          <button type="button" class="lime-btn" data-topup="500">+ ₹500</button>
+          <button type="button" class="lime-btn" data-topup="1000">+ ₹1000</button>
+        </div>
+      </div>
+      <div class="wallet-txns-title">Recent Transactions</div>
+      <div class="wallet-txns-list" id="walletTxnsList"></div>
+    </div>
+  </div>
+
+  <!-- OLA 24x7 SUPPORT MODAL -->
+  <div class="receipt-modal-backdrop no-print" id="supportModal" hidden role="dialog" aria-modal="true" aria-labelledby="supportModalTitle">
+    <div class="info-modal-card">
+      <div class="info-modal-header">
+        <div>
+          <span class="ola-tag dark">OLA 24×7 SUPPORT</span>
+          <h3 id="supportModalTitle">How can we help you?</h3>
+        </div>
+        <button type="button" class="info-close-btn" id="closeSupportBtn" aria-label="Close support">&times;</button>
+      </div>
+      <div class="support-topic-list">
+        <button type="button" class="support-topic-btn" data-topic="GST Invoice & Receipt">
+          <strong>Download GST Invoice / Receipt</strong>
+          <span>Get an official PDF-ready receipt for any completed ride</span>
+        </button>
+        <button type="button" class="support-topic-btn" data-topic="Fare & Toll Review">
+          <strong>Fare, Toll, or Airport Charge Review</strong>
+          <span>Verify itemized trip charges and toll convenience fees</span>
+        </button>
+        <button type="button" class="support-topic-btn" data-topic="Lost Item Assistance">
+          <strong>I left an item in my Ola cab or auto</strong>
+          <span>Connect with your driver partner via masked number</span>
+        </button>
+        <button type="button" class="support-topic-btn" data-topic="Safety & SOS">
+          <strong>Safety &amp; Emergency Response</strong>
+          <span>24×7 dedicated Ola Safety Response Team</span>
+        </button>
+      </div>
+      <div class="support-response-box" id="supportResponseBox" hidden></div>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer class="ola-footer no-print">
     <div class="container footer-grid">
@@ -563,30 +814,33 @@
           <span class="ola-ring" aria-hidden="true"></span>
           <span class="ola-wordmark">OLA</span>
         </div>
-        <p>Moving people and cities with reliable urban &amp; outstation mobility.</p>
+        <p>Moving people and cities across 250+ destinations with reliable cabs, autos, rentals, and electric mobility.</p>
       </div>
       <div>
-        <h4>Book</h4>
+        <h4>Book &amp; Drive</h4>
         <a href="#home" data-nav="home">Book a Cab</a>
-        <a href="#home" data-nav="home">Ola Auto</a>
-        <a href="#home" data-nav="home">Outstation</a>
+        <a href="#fleet" data-nav="fleet">Ola Auto &amp; Bike</a>
+        <a href="#home" data-nav="home">Ola Outstation</a>
+        <a href="#home" data-nav="home">Ola Rentals</a>
       </div>
       <div>
-        <h4>Account</h4>
+        <h4>Account &amp; Billing</h4>
         <a href="#rides" data-nav="rides">My Rides</a>
         <a href="#rides" data-nav="rides">GST Invoices</a>
+        <a href="#ola-money" data-nav="money">Ola Money</a>
         <a href="#support" data-nav="support">24×7 Support</a>
       </div>
       <div>
-        <h4>Company</h4>
-        <a href="#fleet" data-nav="fleet">Ola Fleet</a>
+        <h4>Ecosystem</h4>
         <a href="#ola-electric" data-nav="electric">Ola Electric S1</a>
-        <a href="#support" data-nav="support">Safety Standards</a>
+        <a href="#ola-electric" data-nav="electric">Ola Safety Standards</a>
+        <a href="#home" data-nav="home">Ola Maps</a>
+        <a href="#support" data-nav="support">Terms &amp; Privacy</a>
       </div>
     </div>
     <div class="container footer-bottom">
       <span>Copyright © 2026 ANI Technologies Pvt. Ltd. All rights reserved.</span>
-      <span>Frontend Experience · No Database Required</span>
+      <span>India · Olacabs Frontend · No Database Required</span>
     </div>
   </footer>
 
