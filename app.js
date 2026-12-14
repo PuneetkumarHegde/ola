@@ -1,5 +1,6 @@
 (function () {
   const STORAGE_KEY = "ola_frontend_rides_v1";
+  const SCHEDULED_KEY = "ola_frontend_scheduled_v1";
   const WALLET_KEY = "ola_frontend_wallet_v1";
 
   const ROUTE_PRESETS = {
@@ -37,10 +38,15 @@
       "Ola's 24×7 Safety Response Team monitors active trips in real time. During an active booking, share your 4-digit Start OTP only after verifying the license plate."
   };
 
+  let searchTimerId = null;
+  let tripProgressTimerId = null;
+
   let state = {
     activeView: "home",
     bookingTab: "Daily",
     selectedCategoryId: "prime-sedan",
+    selectedRentalId: "2hr-20km",
+    outstationTripType: "oneway",
     distanceKm: 68,
     durationText: "~1h 19m",
     promoDiscount: 0,
@@ -48,27 +54,28 @@
     activeFilter: "all",
     searchQuery: "",
     city: window.OLA_USER.city,
-    rides: loadRides(),
+    rides: loadJson(STORAGE_KEY, () => [...window.INITIAL_RIDES]),
+    scheduledRides: loadJson(SCHEDULED_KEY, () => []),
     wallet: loadWallet(),
     pendingBooking: null
   };
 
-  function loadRides() {
+  function loadJson(key, fallbackFn) {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(key);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) return parsed;
       }
     } catch (_) {
       // ignore storage errors
     }
-    return [...window.INITIAL_RIDES];
+    return fallbackFn();
   }
 
-  function saveRides() {
+  function saveJson(key, value) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.rides));
+      localStorage.setItem(key, JSON.stringify(value));
     } catch (_) {
       // ignore storage errors
     }
@@ -91,11 +98,7 @@
   }
 
   function saveWallet() {
-    try {
-      localStorage.setItem(WALLET_KEY, JSON.stringify(state.wallet));
-    } catch (_) {
-      // ignore storage errors
-    }
+    saveJson(WALLET_KEY, state.wallet);
   }
 
   const els = {
@@ -130,9 +133,18 @@
     bookingTabs: document.querySelectorAll(".booking-tab"),
     pickupInput: document.getElementById("pickupInput"),
     dropInput: document.getElementById("dropInput"),
+    locateMeBtn: document.getElementById("locateMeBtn"),
+    pickupSuggestions: document.getElementById("pickupSuggestions"),
+    dropSuggestions: document.getElementById("dropSuggestions"),
+    rentalPackageBar: document.getElementById("rentalPackageBar"),
+    rentalPkgPills: document.getElementById("rentalPkgPills"),
+    outstationTypeBar: document.getElementById("outstationTypeBar"),
     swapRouteBtn: document.getElementById("swapRouteBtn"),
     presetChips: document.querySelectorAll(".preset-chip"),
     whenSelect: document.getElementById("whenSelect"),
+    schedulePickerRow: document.getElementById("schedulePickerRow"),
+    scheduleDateInput: document.getElementById("scheduleDateInput"),
+    scheduleTimeInput: document.getElementById("scheduleTimeInput"),
     paySelect: document.getElementById("paySelect"),
     promoInput: document.getElementById("promoInput"),
     applyPromoBtn: document.getElementById("applyPromoBtn"),
@@ -148,12 +160,29 @@
     mapDurationText: document.getElementById("mapDurationText"),
     mapPickupShort: document.getElementById("mapPickupShort"),
     mapDropShort: document.getElementById("mapDropShort"),
+    liveMapCab: document.getElementById("liveMapCab"),
     liveTripBanner: document.getElementById("liveTripBanner"),
+    stageSearching: document.getElementById("stageSearching"),
+    searchingSubtext: document.getElementById("searchingSubtext"),
+    cancelSearchBtn: document.getElementById("cancelSearchBtn"),
+    stageActive: document.getElementById("stageActive"),
+    otpBadgeWrap: document.getElementById("otpBadgeWrap"),
     tripOtp: document.getElementById("tripOtp"),
+    stageStatusPill: document.getElementById("stageStatusPill"),
     liveTripStatus: document.getElementById("liveTripStatus"),
     liveTripDriverInfo: document.getElementById("liveTripDriverInfo"),
+    callDriverBtn: document.getElementById("callDriverBtn"),
+    shareTripBtn: document.getElementById("shareTripBtn"),
+    sosBtn: document.getElementById("sosBtn"),
+    tripProgressFill: document.getElementById("tripProgressFill"),
+    tripProgressLabel: document.getElementById("tripProgressLabel"),
+    tripLiveFare: document.getElementById("tripLiveFare"),
+    otpVerifyGroup: document.getElementById("otpVerifyGroup"),
+    otpVerifyInput: document.getElementById("otpVerifyInput"),
+    verifyOtpBtn: document.getElementById("verifyOtpBtn"),
     cancelTripBtn: document.getElementById("cancelTripBtn"),
     completeTripBtn: document.getElementById("completeTripBtn"),
+    bookingToast: document.getElementById("bookingToast"),
     openLatestReceiptBtn: document.getElementById("openLatestReceiptBtn"),
     heroLastReceiptBtn: document.getElementById("heroLastReceiptBtn"),
     summaryTotalRides: document.getElementById("summaryTotalRides"),
@@ -161,6 +190,8 @@
     summaryTotalSpent: document.getElementById("summaryTotalSpent"),
     filterPills: document.querySelectorAll(".filter-pill"),
     rideSearchInput: document.getElementById("rideSearchInput"),
+    scheduledRidesWrap: document.getElementById("scheduledRidesWrap"),
+    scheduledRidesList: document.getElementById("scheduledRidesList"),
     ridesList: document.getElementById("ridesList"),
     thirdRideNotice: document.getElementById("thirdRideNotice"),
     closeNoticeBtn: document.getElementById("closeNoticeBtn"),
@@ -183,9 +214,69 @@
     return clean.length > maxLen ? clean.slice(0, maxLen) + "..." : clean;
   }
 
-  function computeCategoryFare(cat) {
-    const raw = Math.round(cat.baseFare + state.distanceKm * cat.perKm);
-    return Math.max(cat.baseFare, raw - state.promoDiscount);
+  function haversineKm(a, b) {
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const R = 6371;
+    const dLat = toRad(b.lat - a.lat);
+    const dLon = toRad(b.lng - a.lng);
+    const x =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2;
+    return Math.max(3, Math.round(2 * R * Math.asin(Math.sqrt(x)) * 1.18));
+  }
+
+  function recalculateRouteMetrics() {
+    const pText = els.pickupInput.value.trim().toLowerCase();
+    const dText = els.dropInput.value.trim().toLowerCase();
+
+    if (state.bookingTab === "Rental") {
+      const pkg = window.OLA_RENTAL_PACKAGES.find((p) => p.id === state.selectedRentalId) || window.OLA_RENTAL_PACKAGES[1];
+      state.distanceKm = pkg.km;
+      state.durationText = `${pkg.hours} hr package`;
+      return;
+    }
+
+    const pPlace = window.OLA_PLACES.find((pl) => pl.name.toLowerCase() === pText);
+    const dPlace = window.OLA_PLACES.find((pl) => pl.name.toLowerCase() === dText);
+
+    let baseKm = state.distanceKm;
+    if (pPlace && dPlace && pPlace !== dPlace) {
+      baseKm = haversineKm(pPlace, dPlace);
+    } else if (pText.includes("majestic") && dText.includes("tumkur")) {
+      baseKm = 68;
+    } else if (pText.includes("gla") && dText.includes("mathura")) {
+      baseKm = 21;
+    } else if (pText && dText) {
+      baseKm = Math.max(6, Math.min(48, Math.round((pText.length + dText.length) / 2)));
+    }
+
+    if (state.bookingTab === "Outstation" && state.outstationTripType === "roundtrip") {
+      baseKm = baseKm * 2;
+    }
+
+    state.distanceKm = baseKm;
+    const mins = Math.max(12, Math.round(baseKm * 1.25));
+    state.durationText = mins >= 60 ? `~${Math.floor(mins / 60)}h ${mins % 60}m` : `~${mins}m`;
+  }
+
+  function isAirportPickup(pickupText) {
+    const low = (pickupText || "").toLowerCase();
+    return low.includes("airport") || low.includes("(blr)") || low.includes("terminal 3");
+  }
+
+  function computeFareDetails(cat) {
+    let tripCharges = 0;
+    if (state.bookingTab === "Rental") {
+      const pkg = window.OLA_RENTAL_PACKAGES.find((p) => p.id === state.selectedRentalId) || window.OLA_RENTAL_PACKAGES[1];
+      tripCharges = Math.round((cat.baseFare * 4 + cat.perKm * 8) * pkg.multiplier);
+    } else {
+      tripCharges = Math.round(cat.baseFare + state.distanceKm * cat.perKm);
+    }
+    tripCharges = Math.max(cat.baseFare, tripCharges - state.promoDiscount);
+    const tollFee = state.distanceKm > 30 ? (state.distanceKm >= 60 ? 225 : 60) : 0;
+    const airportFee = isAirportPickup(els.pickupInput.value) ? 120 : 0;
+    const totalFare = tripCharges + tollFee + airportFee;
+    return { tripCharges, tollFee, airportFee, totalFare };
   }
 
   function getCategoryEmoji(id) {
@@ -243,6 +334,38 @@
     updateWalletUI();
   }
 
+  function showBookingToast(msg) {
+    els.bookingToast.textContent = msg;
+    els.bookingToast.hidden = false;
+    setTimeout(() => {
+      els.bookingToast.hidden = true;
+    }, 3500);
+  }
+
+  function setMapCabProgress(t) {
+    // Cubic Bezier interpolation matching #activeRoutePath: M 105 245 C 185 215, 240 140, 415 95
+    const p0 = { x: 105, y: 245 };
+    const p1 = { x: 185, y: 215 };
+    const p2 = { x: 240, y: 140 };
+    const p3 = { x: 415, y: 95 };
+    const u = 1 - t;
+    const x = u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x;
+    const y = u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y;
+    els.liveMapCab.setAttribute("transform", `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+    els.liveMapCab.style.display = "block";
+  }
+
+  function clearBookingTimers() {
+    if (searchTimerId) {
+      clearTimeout(searchTimerId);
+      searchTimerId = null;
+    }
+    if (tripProgressTimerId) {
+      clearInterval(tripProgressTimerId);
+      tripProgressTimerId = null;
+    }
+  }
+
   function switchView(target) {
     if (target === "rides") {
       state.activeView = "rides";
@@ -292,10 +415,33 @@
     els.mapDurationText.textContent = state.durationText;
   }
 
+  function renderContextualModeBars() {
+    els.rentalPackageBar.hidden = state.bookingTab !== "Rental";
+    els.outstationTypeBar.hidden = state.bookingTab !== "Outstation";
+
+    if (state.bookingTab === "Rental") {
+      els.rentalPkgPills.innerHTML = "";
+      window.OLA_RENTAL_PACKAGES.forEach((pkg) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ctx-pill" + (pkg.id === state.selectedRentalId ? " active" : "");
+        b.textContent = pkg.label;
+        b.addEventListener("click", () => {
+          state.selectedRentalId = pkg.id;
+          recalculateRouteMetrics();
+          updateMapPreview();
+          renderContextualModeBars();
+          renderCabCategories();
+        });
+        els.rentalPkgPills.appendChild(b);
+      });
+    }
+  }
+
   function renderCabCategories() {
     els.cabCategoryList.innerHTML = "";
     window.OLA_CATEGORIES.forEach((cat) => {
-      const fare = computeCategoryFare(cat);
+      const fareInfo = computeFareDetails(cat);
       const isSelected = cat.id === state.selectedCategoryId;
       const btn = document.createElement("button");
       btn.type = "button";
@@ -312,7 +458,7 @@
           </div>
         </div>
         <div class="cab-price">
-          <strong>${formatMoneyCompact(fare)}</strong>
+          <strong>${formatMoneyCompact(fareInfo.totalFare)}</strong>
           <span>${state.bookingTab}</span>
         </div>
       `;
@@ -323,10 +469,14 @@
       els.cabCategoryList.appendChild(btn);
 
       if (isSelected) {
-        els.selectedCabName.textContent = cat.name;
-        els.selectedCabFare.textContent = formatMoneyCompact(fare);
-        const promoText = state.promoDiscount > 0 ? ` · ${state.promoCodeApplied} (-₹${state.promoDiscount})` : "";
-        els.fareEstimateBreakdown.textContent = `Base ₹${cat.baseFare} + ₹${cat.perKm}/km (${state.distanceKm} km)${promoText} · Incl. GST`;
+        const isScheduled = els.whenSelect.value === "Later";
+        els.selectedCabName.textContent = isScheduled ? `Schedule ${cat.name}` : cat.name;
+        els.selectedCabFare.textContent = formatMoneyCompact(fareInfo.totalFare);
+        const parts = [`Trip ${formatMoneyCompact(fareInfo.tripCharges)}`];
+        if (fareInfo.tollFee > 0) parts.push(`Toll ${formatMoneyCompact(fareInfo.tollFee)}`);
+        if (fareInfo.airportFee > 0) parts.push(`Airport ${formatMoneyCompact(fareInfo.airportFee)}`);
+        if (state.promoDiscount > 0) parts.push(`${state.promoCodeApplied} (-₹${state.promoDiscount})`);
+        els.fareEstimateBreakdown.textContent = `${parts.join(" + ")} · Incl. 5% GST`;
       }
     });
   }
@@ -363,6 +513,39 @@
     });
   }
 
+  function renderAutocomplete(inputEl, listEl) {
+    const q = inputEl.value.trim().toLowerCase();
+    const matches = window.OLA_PLACES.filter(
+      (p) => !q || p.name.toLowerCase().includes(q) || p.city.toLowerCase().includes(q) || p.tag.toLowerCase().includes(q)
+    ).slice(0, 6);
+
+    if (matches.length === 0) {
+      listEl.hidden = true;
+      return;
+    }
+
+    listEl.innerHTML = "";
+    matches.forEach((place) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "autocomplete-item";
+      item.innerHTML = `
+        <span>${place.name}</span>
+        <span class="ac-tag">${place.tag}</span>
+      `;
+      item.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        inputEl.value = place.name;
+        listEl.hidden = true;
+        recalculateRouteMetrics();
+        updateMapPreview();
+        renderCabCategories();
+      });
+      listEl.appendChild(item);
+    });
+    listEl.hidden = false;
+  }
+
   function applyPromoCode() {
     const code = els.promoInput.value.trim().toUpperCase();
     els.promoFeedback.hidden = false;
@@ -384,48 +567,35 @@
     renderCabCategories();
   }
 
-  function handleBookRide() {
-    const pickup = els.pickupInput.value.trim();
-    const drop = els.dropInput.value.trim();
-    if (!pickup || !drop) {
-      alert("Please enter both pickup and drop locations.");
-      return;
-    }
-    const cat =
-      window.OLA_CATEGORIES.find((c) => c.id === state.selectedCategoryId) ||
-      window.OLA_CATEGORIES[0];
-    const baseFare = computeCategoryFare(cat);
-    const tollFee = state.distanceKm > 30 ? 60 : 0;
-    const totalFare = baseFare + tollFee;
-    const otp = Math.floor(1000 + Math.random() * 9000);
+  function createBookingPayload(cat, pickup, drop) {
+    const fare = computeFareDetails(cat);
+    const pool = window.OLA_DRIVERS[cat.id] || window.OLA_DRIVERS["prime-sedan"];
+    const driver = pool[Math.floor(Math.random() * pool.length)];
+    const otp = String(Math.floor(1000 + Math.random() * 9000));
+    const isMathura = pickup.toLowerCase().includes("mathura") || state.city === "Mathura";
 
-    const drivers = [
-      { name: "Manjunath K", plate: "KA03MN4412" },
-      { name: "Suresh Yadav", plate: "KA05AF9182" },
-      { name: "Vikram Sharma", plate: "UP85DQ3019" }
-    ];
-    const driver = drivers[Math.floor(Math.random() * drivers.length)];
-
-    state.pendingBooking = {
+    return {
       id: "OLA-" + Date.now(),
       crn: "CRN" + Math.floor(1000000000 + Math.random() * 8999999999),
+      otp,
       date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
       sortTimestamp: new Date().toISOString(),
-      gstNo: "29AAJCA1389G1ZF",
+      gstNo: isMathura ? "09AAJCA1389G1ZH" : "29AAJCA1389G1ZF",
       passengerName: window.OLA_USER.name,
-      tripTotalFare: totalFare,
-      tripCharges: baseFare,
-      subTotal: baseFare,
-      tollConvenienceFee: tollFee,
-      airportPickupCharges: 0,
+      tripTotalFare: fare.totalFare,
+      tripCharges: fare.tripCharges,
+      subTotal: fare.tripCharges,
+      tollConvenienceFee: fare.tollFee,
+      airportPickupCharges: fare.airportFee,
       paymentMethod: els.paySelect.value,
-      gstIncluded: Number((totalFare * 0.05).toFixed(2)),
+      gstIncluded: Number((fare.totalFare * 0.05).toFixed(2)),
       driverName: driver.name,
-      driverRating: 4.9,
-      driverTrips: "2,100+ rides",
+      driverRating: driver.rating,
+      driverTrips: `${driver.trips} rides`,
       licensePlate: driver.plate,
-      vehicleModel: cat.vehicleSample,
+      vehicleModel: driver.vehicle,
       category: cat.name,
+      etaMin: cat.etaMin,
       rideType: state.bookingTab,
       distanceKm: state.distanceKm,
       durationLabel: state.durationText.replace("~", ""),
@@ -438,40 +608,209 @@
       }),
       dropoffAddress: drop,
       status: "Completed",
-      city: state.city
+      city: state.city,
+      stage: "searching",
+      progress: 0.1
     };
+  }
 
-    els.tripOtp.textContent = otp;
-    els.liveTripStatus.textContent = `${cat.name} confirmed · Arriving in ${cat.etaMin} mins`;
-    els.liveTripDriverInfo.textContent = `${driver.name} (★ 4.9) · ${cat.vehicleSample} (${driver.plate}) · ${formatMoney(totalFare)}`;
+  function launchLiveBooking(bookingPayload) {
+    clearBookingTimers();
+    state.pendingBooking = bookingPayload;
     els.liveTripBanner.hidden = false;
+    els.stageSearching.hidden = false;
+    els.stageActive.hidden = true;
+    els.searchingSubtext.textContent = `Contacting ${bookingPayload.category} partners near ${shortLabel(bookingPayload.pickupAddress, 32)}`;
+    setMapCabProgress(0.05);
+
+    searchTimerId = setTimeout(() => {
+      if (!state.pendingBooking) return;
+      state.pendingBooking.stage = "en_route";
+      els.stageSearching.hidden = true;
+      els.stageActive.hidden = false;
+      els.otpBadgeWrap.hidden = false;
+      els.otpVerifyGroup.hidden = false;
+      els.otpVerifyInput.value = "";
+      els.tripOtp.textContent = bookingPayload.otp;
+      els.stageStatusPill.textContent = "DRIVER EN ROUTE";
+      els.liveTripStatus.textContent = `${bookingPayload.category} assigned · Arriving in ${bookingPayload.etaMin} mins`;
+      els.liveTripDriverInfo.textContent = `${bookingPayload.driverName} (★ ${bookingPayload.driverRating} · ${bookingPayload.driverTrips}) · ${bookingPayload.vehicleModel} (${bookingPayload.licensePlate})`;
+      els.tripProgressFill.style.width = "18%";
+      els.tripProgressLabel.textContent = "Driver approaching pickup · Share OTP on arrival";
+      els.tripLiveFare.textContent = formatMoney(bookingPayload.tripTotalFare);
+      setMapCabProgress(0.18);
+    }, 1300);
+  }
+
+  function handleBookRide() {
+    const pickup = els.pickupInput.value.trim();
+    const drop = els.dropInput.value.trim();
+    if (!pickup || !drop) {
+      alert("Please enter both pickup and drop locations.");
+      return;
+    }
+
+    const cat = window.OLA_CATEGORIES.find((c) => c.id === state.selectedCategoryId) || window.OLA_CATEGORIES[0];
+    const payload = createBookingPayload(cat, pickup, drop);
+
+    if (payload.paymentMethod === "Ola Money" && state.wallet.balance < payload.tripTotalFare) {
+      alert(`Insufficient Ola Money balance (${formatMoney(state.wallet.balance)}). Please top up your wallet or switch payment method.`);
+      updateWalletUI();
+      els.walletModal.hidden = false;
+      return;
+    }
+
+    if (els.whenSelect.value === "Later") {
+      const schedDate = els.scheduleDateInput.value || new Date().toISOString().slice(0, 10);
+      const schedTime = els.scheduleTimeInput.value || "09:30";
+      payload.status = "Scheduled";
+      payload.scheduledDate = schedDate;
+      payload.scheduledTime = schedTime;
+      state.scheduledRides.unshift(payload);
+      saveJson(SCHEDULED_KEY, state.scheduledRides);
+      switchView("rides");
+      return;
+    }
+
+    launchLiveBooking(payload);
+  }
+
+  function startRideAfterOtp() {
+    if (!state.pendingBooking) return;
+    const entered = els.otpVerifyInput.value.trim();
+    if (entered && entered !== state.pendingBooking.otp) {
+      showBookingToast(`OTP mismatch. Share ${state.pendingBooking.otp} with ${state.pendingBooking.driverName}.`);
+      return;
+    }
+    state.pendingBooking.stage = "in_progress";
+    els.otpVerifyGroup.hidden = true;
+    els.otpBadgeWrap.hidden = true;
+    els.stageStatusPill.textContent = "RIDE IN PROGRESS";
+    els.liveTripStatus.textContent = `On trip to ${shortLabel(state.pendingBooking.dropoffAddress, 32)}`;
+    els.tripProgressLabel.textContent = `En route · ${state.pendingBooking.distanceKm} km (${state.pendingBooking.durationLabel})`;
+
+    let pct = 30;
+    els.tripProgressFill.style.width = pct + "%";
+    setMapCabProgress(0.3);
+    showBookingToast("OTP verified! Trip started safely.");
+
+    tripProgressTimerId = setInterval(() => {
+      if (!state.pendingBooking || state.pendingBooking.stage !== "in_progress") {
+        clearInterval(tripProgressTimerId);
+        return;
+      }
+      pct = Math.min(95, pct + 13);
+      els.tripProgressFill.style.width = pct + "%";
+      setMapCabProgress(pct / 100);
+      if (pct >= 95) {
+        els.tripProgressLabel.textContent = "Arriving at destination · Ready to complete & pay";
+        clearInterval(tripProgressTimerId);
+      }
+    }, 900);
+  }
+
+  function cancelPendingBooking() {
+    clearBookingTimers();
+    state.pendingBooking = null;
+    els.liveTripBanner.hidden = true;
+    els.liveMapCab.style.display = "none";
   }
 
   function completePendingTrip() {
     if (!state.pendingBooking) return;
-    if (state.pendingBooking.paymentMethod === "Ola Money" && state.wallet.balance >= state.pendingBooking.tripTotalFare) {
-      state.wallet.balance -= state.pendingBooking.tripTotalFare;
-      state.wallet.txns.unshift({
-        id: "TXN-" + Date.now(),
-        title: `Ola ${state.pendingBooking.category} · ${shortLabel(state.pendingBooking.dropoffAddress, 24)}`,
-        date: state.pendingBooking.date,
-        amount: `-₹${state.pendingBooking.tripTotalFare.toFixed(2)}`,
-        type: "debit"
-      });
-      saveWallet();
-      updateWalletUI();
+    clearBookingTimers();
+    const completed = { ...state.pendingBooking };
+    delete completed.stage;
+    delete completed.progress;
+    delete completed.otp;
+    completed.status = "Completed";
+
+    if (completed.paymentMethod === "Ola Money") {
+      if (state.wallet.balance >= completed.tripTotalFare) {
+        state.wallet.balance -= completed.tripTotalFare;
+        state.wallet.txns.unshift({
+          id: "TXN-" + Date.now(),
+          title: `Ola ${completed.category} · ${shortLabel(completed.dropoffAddress, 24)}`,
+          date: completed.date,
+          amount: `-₹${completed.tripTotalFare.toFixed(2)}`,
+          type: "debit"
+        });
+        saveWallet();
+        updateWalletUI();
+      } else {
+        completed.paymentMethod = "Cash";
+      }
     }
-    state.rides.unshift(state.pendingBooking);
-    saveRides();
+
+    state.rides.unshift(completed);
+    saveJson(STORAGE_KEY, state.rides);
     updateRideCounts();
-    const completed = state.pendingBooking;
     state.pendingBooking = null;
     els.liveTripBanner.hidden = true;
+    els.liveMapCab.style.display = "none";
     switchView("rides");
     openReceiptModal(completed);
   }
 
+  function renderScheduledRides() {
+    if (!state.scheduledRides.length) {
+      els.scheduledRidesWrap.hidden = true;
+      return;
+    }
+    els.scheduledRidesWrap.hidden = false;
+    els.scheduledRidesList.innerHTML = "";
+    state.scheduledRides.forEach((ride) => {
+      const card = document.createElement("article");
+      card.className = "ride-history-card";
+      card.innerHTML = `
+        <div>
+          <div class="ride-card-top">
+            <span class="ride-date-badge">${ride.scheduledDate} · ${ride.scheduledTime}</span>
+            <span class="ride-crn-pill">${ride.crn}</span>
+            <span class="ride-cat-pill">${ride.category} · ${ride.vehicleModel}</span>
+            <span class="ride-status-pill scheduled">Scheduled</span>
+          </div>
+          <div class="ride-timeline-mini">
+            <div class="rt-row"><span class="rt-dot start"></span><span class="rt-time">${ride.scheduledTime}</span><span class="rt-addr">${ride.pickupAddress}</span></div>
+            <div class="rt-row"><span class="rt-dot end"></span><span class="rt-time">--:--</span><span class="rt-addr">${ride.dropoffAddress}</span></div>
+          </div>
+          <div class="ride-meta-footer">
+            <span>Distance: <strong>${ride.distanceKm} km</strong></span>
+            <span>Payment: <strong>${ride.paymentMethod}</strong></span>
+          </div>
+        </div>
+        <div class="ride-card-right">
+          <div class="ride-fare-big">${formatMoney(ride.tripTotalFare)}</div>
+          <div class="ride-actions-row">
+            <button type="button" class="rebook-btn" data-cancel-sched="${ride.id}">Cancel</button>
+            <button type="button" class="view-receipt-btn" data-start-sched="${ride.id}">Start Now</button>
+          </div>
+        </div>
+      `;
+
+      card.querySelector(`[data-cancel-sched="${ride.id}"]`).addEventListener("click", () => {
+        state.scheduledRides = state.scheduledRides.filter((r) => r.id !== ride.id);
+        saveJson(SCHEDULED_KEY, state.scheduledRides);
+        renderScheduledRides();
+      });
+
+      card.querySelector(`[data-start-sched="${ride.id}"]`).addEventListener("click", () => {
+        state.scheduledRides = state.scheduledRides.filter((r) => r.id !== ride.id);
+        saveJson(SCHEDULED_KEY, state.scheduledRides);
+        els.pickupInput.value = ride.pickupAddress;
+        els.dropInput.value = ride.dropoffAddress;
+        state.distanceKm = ride.distanceKm;
+        updateMapPreview();
+        switchView("home");
+        launchLiveBooking(ride);
+      });
+
+      els.scheduledRidesList.appendChild(card);
+    });
+  }
+
   function renderRidesHistory() {
+    renderScheduledRides();
     const query = state.searchQuery.trim().toLowerCase();
     const filtered = state.rides.filter((ride) => {
       const matchesFilter =
@@ -630,11 +969,17 @@
     if (!e.target.closest(".user-menu-wrap")) {
       els.userDropdown.hidden = true;
     }
+    if (!e.target.closest(".autocomplete-wrap")) {
+      els.pickupSuggestions.hidden = true;
+      els.dropSuggestions.hidden = true;
+    }
   });
 
   els.resetDemoBtn.addEventListener("click", () => {
     state.rides = [...window.INITIAL_RIDES];
-    saveRides();
+    state.scheduledRides = [];
+    saveJson(STORAGE_KEY, state.rides);
+    saveJson(SCHEDULED_KEY, state.scheduledRides);
     updateRideCounts();
     renderRidesHistory();
     els.userDropdown.hidden = true;
@@ -648,8 +993,55 @@
     tab.addEventListener("click", () => {
       state.bookingTab = tab.getAttribute("data-tab");
       els.bookingTabs.forEach((t) => t.classList.toggle("active", t === tab));
+      renderContextualModeBars();
+      recalculateRouteMetrics();
+      updateMapPreview();
       renderCabCategories();
     });
+  });
+
+  document.querySelectorAll("[data-outstation]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.outstationTripType = btn.getAttribute("data-outstation");
+      document.querySelectorAll("[data-outstation]").forEach((b) => b.classList.toggle("active", b === btn));
+      recalculateRouteMetrics();
+      updateMapPreview();
+      renderCabCategories();
+    });
+  });
+
+  els.whenSelect.addEventListener("change", () => {
+    const isLater = els.whenSelect.value === "Later";
+    els.schedulePickerRow.hidden = !isLater;
+    if (isLater && !els.scheduleDateInput.value) {
+      els.scheduleDateInput.value = new Date().toISOString().slice(0, 10);
+    }
+    renderCabCategories();
+  });
+
+  els.locateMeBtn.addEventListener("click", () => {
+    const cityPlace = window.OLA_PLACES.find((p) => p.city === state.city) || window.OLA_PLACES[0];
+    els.pickupInput.value = cityPlace.name;
+    recalculateRouteMetrics();
+    updateMapPreview();
+    renderCabCategories();
+  });
+
+  els.pickupInput.addEventListener("focus", () => renderAutocomplete(els.pickupInput, els.pickupSuggestions));
+  els.dropInput.addEventListener("focus", () => renderAutocomplete(els.dropInput, els.dropSuggestions));
+
+  els.pickupInput.addEventListener("input", () => {
+    renderAutocomplete(els.pickupInput, els.pickupSuggestions);
+    recalculateRouteMetrics();
+    updateMapPreview();
+    renderCabCategories();
+  });
+
+  els.dropInput.addEventListener("input", () => {
+    renderAutocomplete(els.dropInput, els.dropSuggestions);
+    recalculateRouteMetrics();
+    updateMapPreview();
+    renderCabCategories();
   });
 
   els.presetChips.forEach((chip) => {
@@ -662,6 +1054,7 @@
       state.durationText = p.durationText;
       state.bookingTab = p.tab;
       els.bookingTabs.forEach((t) => t.classList.toggle("active", t.getAttribute("data-tab") === p.tab));
+      renderContextualModeBars();
       updateMapPreview();
       renderCabCategories();
     });
@@ -671,27 +1064,30 @@
     const tmp = els.pickupInput.value;
     els.pickupInput.value = els.dropInput.value;
     els.dropInput.value = tmp;
+    recalculateRouteMetrics();
     updateMapPreview();
-  });
-
-  [els.pickupInput, els.dropInput].forEach((inp) => {
-    inp.addEventListener("input", () => {
-      const combinedLen = inp.value.trim().length;
-      if (combinedLen > 8 && !Object.values(ROUTE_PRESETS).some((p) => p.pickup === els.pickupInput.value)) {
-        state.distanceKm = Math.max(6, Math.min(48, Math.round((els.pickupInput.value.length + els.dropInput.value.length) / 2)));
-        state.durationText = `~${Math.max(15, state.distanceKm * 2)}m`;
-      }
-      updateMapPreview();
-      renderCabCategories();
-    });
+    renderCabCategories();
   });
 
   els.applyPromoBtn.addEventListener("click", applyPromoCode);
   els.bookRideBtn.addEventListener("click", handleBookRide);
+  els.cancelSearchBtn.addEventListener("click", cancelPendingBooking);
+  els.cancelTripBtn.addEventListener("click", cancelPendingBooking);
+  els.verifyOtpBtn.addEventListener("click", startRideAfterOtp);
   els.completeTripBtn.addEventListener("click", completePendingTrip);
-  els.cancelTripBtn.addEventListener("click", () => {
-    state.pendingBooking = null;
-    els.liveTripBanner.hidden = true;
+
+  els.callDriverBtn.addEventListener("click", () => {
+    if (!state.pendingBooking) return;
+    showBookingToast(`Connecting masked call to ${state.pendingBooking.driverName} (${state.pendingBooking.licensePlate})...`);
+  });
+
+  els.shareTripBtn.addEventListener("click", () => {
+    if (!state.pendingBooking) return;
+    showBookingToast(`Live Ola Maps tracking link copied for ${state.pendingBooking.crn}`);
+  });
+
+  els.sosBtn.addEventListener("click", () => {
+    showBookingToast("24×7 Ola Safety Response Team alerted with your live coordinates.");
   });
 
   [els.openLatestReceiptBtn, els.heroLastReceiptBtn].forEach((btn) => {
@@ -768,6 +1164,7 @@
   // Initialize
   updateRideCounts();
   updateWalletUI();
+  renderContextualModeBars();
   updateMapPreview();
   renderCabCategories();
   renderFleetCatalog();

@@ -186,29 +186,52 @@
               </div>
 
               <div class="input-stack">
-                <div class="input-box">
-                  <label for="pickupInput">PICKUP LOCATION</label>
+                <div class="input-box autocomplete-wrap">
+                  <div class="input-label-row">
+                    <label for="pickupInput">PICKUP LOCATION</label>
+                    <button type="button" class="locate-me-btn" id="locateMeBtn" title="Use current city pickup">
+                      ◎ Current
+                    </button>
+                  </div>
                   <input
                     id="pickupInput"
                     type="text"
                     value="Kempegowda Bus stand T2 , Majestic , Bengaluru"
                     placeholder="Current location"
+                    autocomplete="off"
                   />
+                  <div class="autocomplete-list" id="pickupSuggestions" hidden></div>
                 </div>
 
                 <button type="button" class="swap-btn" id="swapRouteBtn" title="Swap pickup and drop">
                   ⇅
                 </button>
 
-                <div class="input-box">
+                <div class="input-box autocomplete-wrap">
                   <label for="dropInput">DROP LOCATION</label>
                   <input
                     id="dropInput"
                     type="text"
                     value="Tumkur KSRCT Bus Stand"
                     placeholder="Enter destination"
+                    autocomplete="off"
                   />
+                  <div class="autocomplete-list" id="dropSuggestions" hidden></div>
                 </div>
+              </div>
+            </div>
+
+            <!-- Rental / Outstation Contextual Controls -->
+            <div class="contextual-mode-bar" id="rentalPackageBar" hidden>
+              <span class="ctx-label">Select Rental Package:</span>
+              <div class="rental-pkg-pills" id="rentalPkgPills"></div>
+            </div>
+
+            <div class="contextual-mode-bar" id="outstationTypeBar" hidden>
+              <span class="ctx-label">Outstation Trip:</span>
+              <div class="outstation-type-pills">
+                <button type="button" class="ctx-pill active" data-outstation="oneway">One-way</button>
+                <button type="button" class="ctx-pill" data-outstation="roundtrip">Round-trip (2× km)</button>
               </div>
             </div>
 
@@ -242,6 +265,16 @@
                   <input id="promoInput" type="text" placeholder="OLA50" />
                   <button type="button" id="applyPromoBtn">Apply</button>
                 </div>
+              </div>
+            </div>
+            <div class="schedule-picker-row" id="schedulePickerRow" hidden>
+              <div class="meta-select">
+                <label for="scheduleDateInput">PICKUP DATE</label>
+                <input type="date" id="scheduleDateInput" />
+              </div>
+              <div class="meta-select">
+                <label for="scheduleTimeInput">PICKUP TIME</label>
+                <input type="time" id="scheduleTimeInput" value="09:30" />
               </div>
             </div>
             <div class="promo-feedback" id="promoFeedback" hidden></div>
@@ -325,6 +358,13 @@
                   <rect x="-10" y="-6" width="20" height="12" rx="4" fill="#111111" />
                   <circle cx="0" cy="0" r="2.5" fill="#c7ff00" />
                 </g>
+
+                <!-- Live Assigned Cab Marker (moves along route during trip) -->
+                <g id="liveMapCab" transform="translate(105, 245)" style="display:none;">
+                  <circle r="16" fill="#c7ff00" opacity="0.35" />
+                  <rect x="-12" y="-7" width="24" height="14" rx="5" fill="#0a0a0a" stroke="#c7ff00" stroke-width="2" />
+                  <circle cx="0" cy="0" r="3" fill="#c7ff00" />
+                </g>
               </svg>
 
               <div class="map-floating-labels">
@@ -348,20 +388,63 @@
               <span class="fe-safety-pill">🛡️ Verified Driver · OTP Protected</span>
             </div>
 
-            <!-- Active Ride Status Banner (shown after clicking Book) -->
+            <!-- Active Multi-Stage Booking Console (shown after clicking Book) -->
             <div class="live-trip-banner" id="liveTripBanner" hidden>
-              <div class="live-trip-top">
-                <div>
-                  <span class="otp-badge">START OTP: <strong id="tripOtp">4821</strong></span>
-                  <h4 id="liveTripStatus">Driver assigned · Arriving in 3 mins</h4>
-                  <p id="liveTripDriverInfo">Rajesh G · MS Desire (KA51AB5861)</p>
+              <!-- Stage 1: Searching -->
+              <div class="booking-stage-searching" id="stageSearching" hidden>
+                <div class="searching-row">
+                  <span class="radar-spinner" aria-hidden="true"></span>
+                  <div>
+                    <strong>Finding nearby Ola drivers...</strong>
+                    <p id="searchingSubtext">Contacting top-rated partners near your pickup</p>
+                  </div>
                 </div>
-                <div class="live-trip-actions">
-                  <button type="button" class="cancel-trip-btn" id="cancelTripBtn">Cancel</button>
-                  <button type="button" class="complete-trip-btn" id="completeTripBtn">
-                    Complete Ride &amp; Save Receipt
-                  </button>
+                <button type="button" class="cancel-trip-btn" id="cancelSearchBtn">Cancel Search</button>
+              </div>
+
+              <!-- Stage 2 & 3: Assigned / In Progress -->
+              <div class="booking-stage-active" id="stageActive" hidden>
+                <div class="live-trip-top">
+                  <div class="driver-assigned-info">
+                    <div class="trip-stage-badges">
+                      <span class="otp-badge" id="otpBadgeWrap">START OTP: <strong id="tripOtp">4821</strong></span>
+                      <span class="stage-status-pill" id="stageStatusPill">DRIVER EN ROUTE</span>
+                    </div>
+                    <h4 id="liveTripStatus">Driver assigned · Arriving in 3 mins</h4>
+                    <p id="liveTripDriverInfo">Rajesh G · MS Desire (KA51AB5861)</p>
+                  </div>
+                  <div class="driver-quick-tools">
+                    <button type="button" class="tool-pill-btn" id="callDriverBtn">📞 Call</button>
+                    <button type="button" class="tool-pill-btn" id="shareTripBtn">🔗 Share</button>
+                    <button type="button" class="tool-pill-btn sos" id="sosBtn">SOS</button>
+                  </div>
                 </div>
+
+                <!-- Trip Progress Meter -->
+                <div class="trip-progress-wrap">
+                  <div class="trip-progress-track">
+                    <div class="trip-progress-fill" id="tripProgressFill" style="width: 15%;"></div>
+                  </div>
+                  <div class="trip-progress-meta">
+                    <span id="tripProgressLabel">Driver approaching pickup point</span>
+                    <strong id="tripLiveFare">₹1863.00</strong>
+                  </div>
+                </div>
+
+                <!-- OTP Verification & Completion Actions -->
+                <div class="live-trip-actions-bar">
+                  <div class="otp-verify-group" id="otpVerifyGroup">
+                    <input type="text" id="otpVerifyInput" maxlength="4" placeholder="Enter OTP" aria-label="Enter 4-digit Start OTP" />
+                    <button type="button" class="verify-otp-btn" id="verifyOtpBtn">Start Ride</button>
+                  </div>
+                  <div class="live-trip-actions">
+                    <button type="button" class="cancel-trip-btn" id="cancelTripBtn">Cancel Ride</button>
+                    <button type="button" class="complete-trip-btn" id="completeTripBtn">
+                      End Trip &amp; Generate Receipt
+                    </button>
+                  </div>
+                </div>
+                <div class="booking-toast" id="bookingToast" hidden></div>
               </div>
             </div>
           </div>
@@ -635,6 +718,12 @@
             <span>You mentioned 3 PDFs — upload the 3rd PDF receipt anytime and I will add it right here alongside these rides.</span>
           </div>
           <button type="button" class="notice-close" id="closeNoticeBtn" aria-label="Dismiss">&times;</button>
+        </div>
+
+        <!-- Scheduled Upcoming Rides Container -->
+        <div class="scheduled-rides-wrap" id="scheduledRidesWrap" hidden>
+          <h3 class="scheduled-heading">Upcoming Scheduled Rides</h3>
+          <div class="rides-list" id="scheduledRidesList"></div>
         </div>
 
         <!-- Ride Cards Container -->
